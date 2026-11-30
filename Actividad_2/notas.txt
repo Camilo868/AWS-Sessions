@@ -1,0 +1,61 @@
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2$ aws sts get-caller-identity
+{
+    "UserId": "*********************",
+    "Account": "847547470714",
+    "Arn": "arn:aws:iam::847547470714:user/admin-camilo"
+}
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2$ mkdir practica-s3
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2$ cd practica-s3/
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 mb s3://practica-camilo-4821
+make_bucket: practica-camilo-4821
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 ls
+2026-11-30 16:52:54 practica-camilo-4821
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3api get-bucket-location --bucket practica-camilo-4821
+{
+    "LocationConstraint": "us-east-2"
+}
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ 
+
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ echo "mis notas">notas.txt
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ echo "mis tareas">tareas.txt
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ echo "Esto es privado">secreto.txt
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 cp notas.txt s3://practica-camilo-4821/^C
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ ls 
+notas.txt  secreto.txt  tareas.txt
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 cp notas.txt s3://practica-camilo-4821/upload: ./notas.txt to s3://practica-camilo-4821/notas.txt       
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 sync . s3://practica-camilo-4821/
+upload: ./secreto.txt to s3://practica-camilo-4821/secreto.txt   
+upload: ./tareas.txt to s3://practica-camilo-4821/tareas.txt     
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 ls s3://practica-camilo-4821/
+2026-11-30 17:04:09         10 notas.txt
+2026-11-30 17:04:30         16 secreto.txt
+2026-11-30 17:04:30         11 tareas.txt
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 ls s3://practica-camilo-4821/ --recursive --human-readable --summarize
+2026-11-30 17:04:09   10 Bytes notas.txt
+2026-11-30 17:04:30   16 Bytes secreto.txt
+2026-11-30 17:04:30   11 Bytes tareas.txt
+
+Total Objects: 3
+   Total Size: 37 Bytes
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ 
+
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 cp s3://practica-camilo-4821/notas.txt -
+mis notas
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3api head-object --bucket practica-camilo-4821 --key tareas.txt
+{
+    "AcceptRanges": "bytes",
+    "LastModified": "2026-11-30T22:04:30+00:00",
+    "ContentLength": 11,
+    "ETag": "\"e0902a7b1ec3ba33615a756b96a336e4\"",
+    "ContentType": "text/plain",
+    "ServerSideEncryption": "AES256",
+    "Metadata": {}
+}
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ mkdir descargas
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 cp s3://practica-camilo-4821/secreto.txt descargas/
+download: s3://practica-camilo-4821/secreto.txt to descargas/secreto.txt
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ ls descargas
+secreto.txt
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ cat descargas/secreto.txt
+Esto es privado
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ 
