@@ -59,3 +59,118 @@ secreto.txt
 cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ cat descargas/secreto.txt
 Esto es privado
 cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ 
+
+ls descargas
+secreto.txt
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ cat descargas/secreto.txt
+Esto es privado
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 mv s3://practica-camilo-4821/tareas.txt s3://practica-camilo-4821/pendientes.txt
+move: s3://practica-camilo-4821/tareas.txt to s3://practica-camilo-4821/pendientes.txt
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 ls s3://practica-camilo-4821/
+2026-11-30 17:04:09         10 notas.txt
+2026-11-30 18:43:40         11 pendientes.txt
+2026-11-30 17:04:30         16 secreto.txt
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ echo "Esta es una segunda línea" >> notas.txt
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 cp notas.txt s3://practica-camilo-4821/upload: ./notas.txt to s3://practica-camilo-4821/notas.txt       
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 cp s3://practica-camilo-4821/notas.txt -
+mis notas
+Esta es una segunda línea
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ 
+
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 presign s3://practica-camilo-4821/notas.txt --expires-in 60
+https://practica-camilo-4821.s3.us-east-2.amazonaws.com/notas.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=********************%2F20261130%2Fus-east-2%2Fs3%2Faws4_request&X-Amz-Date=20261130T234741Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Signature=****************************************************************
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ 
+
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws iam create-user --user-name lector-s3-camilo
+{
+    "User": {
+        "Path": "/",
+        "UserName": "lector-s3-camilo",
+        "UserId": "**********",
+        "Arn": "arn:aws:iam::847547470714:user/lector-s3-camilo",
+        "CreateDate": "2026-11-30T23:55:20+00:00"
+    }
+}
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ cat > solo-lectura.json << 'EOF'
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["s3:GetObject"],
+    "Resource": "arn:aws:s3:::TU-BUCKET/*"
+  }]
+}
+EOF
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws iam put-user-policy --user-name lector-s3-camilo --policy-name leer-objetos --policy-document file://solo-lectura.json
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws iam list-user-policies --user-name lector-s3-camilo
+{
+    "PolicyNames": [
+        "leer-objetos"
+    ]
+}
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws iam create-access-key --user-name lector-s3-camilo
+{
+    "AccessKey": {
+        "UserName": "lector-s3-camilo",
+        "AccessKeyId": "*************",
+        "Status": "Active",
+        "SecretAccessKey": "****************************",
+        "CreateDate": "2026-11-30T23:56:53+00:00"
+    }
+}
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws configure --profile lector-s3
+
+Tip: You can deliver temporary credentials to the AWS CLI using your AWS Console session by running the command 'aws login'.
+
+AWS Access Key ID [None]: *************
+AWS Secret Access Key [None]: ****************************
+Default region name [None]: us-east-2
+Default output format [None]: json
+
+Configure AWS skills and the AWS MCP server for your AI coding agent(s)? [y/n/never]: n
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws sts get-caller-identity --profile lector-s3
+{
+    "UserId": "**********",
+    "Account": "847547470714",
+    "Arn": "arn:aws:iam::847547470714:user/lector-s3-camilo"
+}
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ ^C
+cohorte5@usuario-Saturno-Seri
+
+ctividad_2/practica-s3$ aws s3 cp s3://practica-camilo-4821/notas.txt - --profile lector-s3
+mis notas
+Esta es una segunda línea
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 ls s3://practica-camilo-4821/ --profile lector-s3
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the ListObjectsV2 operation: User: arn:aws:iam::847547470714:user/lector-s3-camilo is not authorized to perform: s3:ListBucket on resource: "arn:aws:s3:::practica-camilo-4821" because no identity-based policy allows the s3:ListBucket action
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 rm s3://practica-camilo-4821/secreto.txt --profile lector-s3
+delete failed: s3://practica-camilo-4821/secreto.txt An error occurred (AccessDenied) when calling the DeleteObject operation: User: arn:aws:iam::847547470714:user/lector-s3-camilo is not authorized to perform: s3:DeleteObject on resource: "arn:aws:s3:::practica-camilo-4821/secreto.txt" because no identity-based policy allows the s3:DeleteObject action
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ 
+
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ ws iam delete-access-key --user-name lector-s3-camilo --access-key-id AKIA****************
+ws: no se encontró la orden
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws iam delete-access-key --user-name lector-s3-camilo --access-key-id AKIA****************
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws iam delete-user-policy --user-name lector-s3-camilo --policy-name leer-objetos
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws iam delete-user --user-name lector-s3-camilo
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws configure list-profiles
+default
+lector-s3
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws iam delete-user --user-name lector-s3
+
+aws: [ERROR]: An error occurred (NoSuchEntity) when calling the DeleteUser operation: The user with name lector-s3 cannot be found.
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws iam get-user --user-name lector-s3-camilo
+
+aws: [ERROR]: An error occurred (NoSuchEntity) when calling the GetUser operation: The user with name lector-s3-camilo cannot be found.
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ nano ~/.aws/config
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ nano ~/.aws/config
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ nano ~/.aws/credentials
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws configure list-profiles
+default
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws s3 ls
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ aws iam list-users --query "Users[].UserName" --output table
+------------------
+|    ListUsers   |
++----------------+
+|  admin-camilo  |
++----------------+
+cohorte5@usuario-Saturno-Series:~/Escritorio/Camilo-sala3/AWS-Sessions/Actividad_2/practica-s3$ 
