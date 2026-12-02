@@ -1,0 +1,321 @@
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions$ aws configure get region
+us-east-2
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions$ aws sts get-caller-identity
+{
+    "UserId": "*************",
+    "Account": "847547470714",
+    "Arn": "arn:aws:iam::847547470714:user/admin-camilo"
+}
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions$ Actividad_3
+Actividad_3: no se encontró la orden
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions$ cd Actividad_3
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3$ mkdir practica-roles
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3$ cd practica-roles/
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ aws s3 mb s3://reportes-camilo-4821
+make_bucket: reportes-camilo-4821
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ echo "este es mi reporte" > reporte.txt
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ aws s3 cp reporte.txt s3://reportes-camilo-4821/
+upload: ./reporte.txt to s3://reportes-camilo-4821/reporte.txt   
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ aws s3 ls s3://reportes-camilo-4821/
+2026-12-01 18:25:34         19 reporte.txt
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+
+ractica-roles$ aws s3 ls s3://reportes-camilo-4821/
+2026-12-01 18:25:34         19 reporte.txt
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ cat > confianza.json << 'EOF'
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": { "Service": "ec2.amazonaws.com" },
+    "Action": "sts:AssumeRole"
+  }]
+}
+EOF
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ cat > permisos.json << 'EOF'
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["s3:GetObject"],
+    "Resource": "arn:aws:s3:::reportes-camilo-4821/*"
+  }]
+}
+EOF
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ python3 -m json.tool confianza.json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Principal": {
+                "Service": "ec2.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+        }
+    ]
+}
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ python3 -m json.tool permisos.json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": [
+                "s3:GetObject"
+            ],
+            "Resource": "arn:aws:s3:::reportes-camilo-4821/*"
+        }
+    ]
+}
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ cat permisos.json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["s3:GetObject"],
+    "Resource": "arn:aws:s3:::reportes-camilo-4821/*"
+  }]
+}
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ aws iam create-role --role-name ec2-lector-s3
+
+aws: [ERROR]: An error occurred (ParamValidation): the following arguments are required: --assume-role-policy-document
+
+usage: aws [options] <command> <subcommand> [<subcommand> ...] [parameters]
+To see help text, you can run:
+
+  aws help
+  aws <command> help
+  aws <command> <subcommand> help
+
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ aws iam create-role --role-name ec2-lector-s3 --assume-role-policy-document file://confianza.json
+{
+    "Role": {
+        "Path": "/",
+        "RoleName": "ec2-lector-s3",
+        "RoleId": "*************",
+        "Arn": "arn:aws:iam::847547470714:role/ec2-lector-s3",
+        "CreateDate": "2026-12-01T23:48:42+00:00",
+        "AssumeRolePolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Effect": "Allow",
+                    "Principal": {
+                        "Service": "ec2.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                }
+            ]
+        }
+    }
+}
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ aws iam get-role --role-name ec2-lector-s3
+{
+    "Role": {
+        "Path": "/",
+        "RoleName": "ec2-lector-s3",
+        "RoleId": "**************",
+        "Arn": "arn:aws:iam::847547470714:role/ec2-lector-s3",
+        "CreateDate": "2026-12-01T23:48:42+00:00",
+        "AssumeRolePolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Effect": "Allow",
+                    "Principal": {
+                        "Service": "ec2.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                }
+            ]
+        },
+        "MaxSessionDuration": 3600,
+        "RoleLastUsed": {}
+    }
+}
+:
+
+{
+    "Role": {
+        "Path": "/",
+        "RoleName": "ec2-lector-s3",
+        "RoleId": "************",
+        "Arn": "arn:aws:iam::847547470714:role/ec2-lector-s3",
+        "CreateDate": "2026-12-01T23:48:42+00:00",
+        "AssumeRolePolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Effect": "Allow",
+                    "Principal": {
+                        "Service": "ec2.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                }
+            ]
+        },
+        "MaxSessionDuration": 3600,
+        "RoleLastUsed": {}
+    }
+}
+:
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/p^C
+
+
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+{
+    "PolicyNames": []
+}
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+{
+    "PolicyNames": [
+        "leer-reportes"
+    ]
+}
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+{
+    "RoleName": "ec2-lector-s3",
+    "PolicyName": "leer-reportes",
+    "PolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Effect": "Allow",
+                "Action": [
+                    "s3:GetObject"
+                ],
+                "Resource": "arn:aws:s3:::reportes-camilo-4821/*"
+            }
+        ]
+    }
+}
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+{
+    "Role": {
+        "Path": "/",
+        "RoleName": "ec2-lector-s3",
+        "RoleId": "***************",
+        "Arn": "arn:aws:iam::847547470714:role/ec2-lector-s3",
+        "CreateDate": "2026-12-01T23:48:42+00:00",
+        "AssumeRolePolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Effect": "Allow",
+                    "Principal": {
+                        "Service": "ec2.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                }
+            ]
+        },
+        "Description": "Rol para que EC2 lea reportes",
+        "MaxSessionDuration": 3600,
+        "Tags": [
+            {
+                "Key": "semana",
+:
+
+{
+    "Role": {
+        "Path": "/",
+        "RoleName": "ec2-lector-s3",
+        "RoleId": "************",
+        "Arn": "arn:aws:iam::847547470714:role/ec2-lector-s3",
+        "CreateDate": "2026-12-01T23:48:42+00:00",
+        "AssumeRolePolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Effect": "Allow",
+                    "Principal": {
+                        "Service": "ec2.amazonaws.com"
+                    },
+                    "Action": "sts:AssumeRole"
+                }
+            ]
+        },
+        "Description": "Rol para que EC2 lea reportes",
+        "MaxSessionDuration": 3600,
+        "Tags": [
+            {
+                "Key": "semana",
+:
+^C
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+{
+    "Tags": [
+        {
+            "Key": "semana",
+            "Value": "1"
+        }
+    ]
+}
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$
+
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+{
+    "InstanceProfile": {
+        "Path": "/",
+        "InstanceProfileName": "ec2-lector-s3",
+        "InstanceProfileId": "**********",
+        "Arn": "arn:aws:iam::847547470714:instance-profile/ec2-lector-s3",
+        "CreateDate": "2026-12-02T00:31:01+00:00",
+        "Roles": [
+            {
+                "Path": "/",
+                "RoleName": "ec2-lector-s3",
+                "RoleId": "***********",
+                "Arn": "arn:aws:iam::847547470714:role/ec2-lector-s3",
+                "CreateDate": "2026-12-01T23:48:42+00:00",
+                "AssumeRolePolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                        {
+                            "Effect": "Allow",
+                            "Principal": {
+                                "Service": "ec2.amazonaws.com"
+                            },
+                            "Action": "sts:AssumeRole"
+                        }
+:
+
+{
+    "InstanceProfile": {
+        "Path": "/",
+        "InstanceProfileName": "ec2-lector-s3",
+        "InstanceProfileId": "**********",
+        "Arn": "arn:aws:iam::847547470714:instance-profile/ec2-lector-s3",
+        "CreateDate": "2026-12-02T00:31:01+00:00",
+        "Roles": [
+            {
+                "Path": "/",
+                "RoleName": "ec2-lector-s3",
+                "RoleId": "****************",
+                "Arn": "arn:aws:iam::847547470714:role/ec2-lector-s3",
+                "CreateDate": "2026-12-01T23:48:42+00:00",
+                "AssumeRolePolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                        {
+                            "Effect": "Allow",
+                            "Principal": {
+                                "Service": "ec2.amazonaws.com"
+                            },
+                            "Action": "sts:AssumeRole"
+                        }
+:
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+
+aws: [ERROR]: An error occurred (DeleteConflict) when calling the DeleteRole operation: Cannot delete entity, must remove roles from instance profile first.
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_3/practica-roles$ 
+arn:aws:iam::847547470714:role/ec2-lector-s3
