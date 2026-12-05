@@ -1,0 +1,134 @@
+ami:  ami-07c7e8b60dec8165c
+
+Id_vpc:  vpc-062dbcbeaf344d8c6
+
+sg-0cc609f246adcc791
+
+
+
+
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4$ aws configure get region
+us-east-2
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4$ mkdir practica-ec2
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4$ cd practica-ec2/
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ aws ssm get-parameters --names /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query "Parameters[0].Value" --output text
+ami-07c7e8b60dec8165c
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ aws s3api get-bucket-location --bucket reportes-camilo-4821
+{
+    "LocationConstraint": "us-east-2"
+}
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ aws iam get-instance-profile --instance-profile-name ec2-lector-s3 --query "InstanceProfile.Roles[].RoleName" --output text
+ec2-lector-s3
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ aws ssm get-parameters --names /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query "Parameters[0].Value" --output text
+ami-07c7e8b60dec8165c
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ ^C
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query "Vpcs[].VpcId" --output text
+vpc-062dbcbeaf344d8c6
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ aws ec2 describe-subnets --query "Subnets[].[SubnetId,AvailabilityZone,MapPublicIpOnLaunch]" --output table
+----------------------------------------------------
+|                  DescribeSubnets                 |
++---------------------------+--------------+-------+
+|  subnet-0d407f430d57c8999 |
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ aws ec2 describe-key-pairs --query "KeyPairs[].KeyName" --output table
+------------------
+|DescribeKeyPairs|
++----------------+
+|  clave-camilo  |
++----------------+
+
+
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ ls -l clave-camilo.pem
+-r-------- 1 Coder Coder 1675 dic  3 18:14 clave-camilo.pem
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ git check-ignore -v clave-camilo.pem
+.gitignore:1:*.pem	clave-camilo.pem
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ aws ec2 create-security-group --group-name web-camilo --description "HTTP abierto y SSH solo desde mi IP" --query "GroupId" --outputtext
+
+usage: aws [options] <command> <subcommand> [<subcommand> ...] [parameters]
+To see help text, you can run:
+
+  aws help
+  aws <command> help
+  aws <command> <subcommand> help
+
+
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ aws ec2 create-security-group --group-name web-camilo --description "HTTP abierto y SSH solo desde mi IP" --query "GroupId" --output text
+sg-0cc609f246adcc791
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ ^C
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ curl -s https://checkip.amazonaws.com
+***.***.***.***
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ aws ec2 authorize-security-group-ingress --group-id sg-0cc609f246adcc791 --protocol tcp --port 80 --cidr 0.0.0.0/0
+{
+    "Return": true,
+    "SecurityGroupRules": [
+        {
+            "SecurityGroupRuleId": "sgr-05815cb010279742b",
+            "GroupId": "sg-0cc609f246adcc791",
+            "GroupOwnerId": "847547470714",
+            "IsEgress": false,
+            "IpProtocol": "tcp",
+            "FromPort": 80,
+            "ToPort": 80,
+            "CidrIpv4": "0.0.0.0/0",
+            "SecurityGroupRuleArn": "arn:aws:ec2:us-east-2:847547470714:security-group-rule/sgr-05815cb010279742b"
+        }
+    ]
+}
+:
+
+{
+    "Return": true,
+    "SecurityGroupRules": [
+        {
+            "SecurityGroupRuleId": "sgr-05815cb010279742b",
+            "GroupId": "sg-0cc609f246adcc791",
+            "GroupOwnerId": "847547470714",
+            "IsEgress": false,
+            "IpProtocol": "tcp",
+            "FromPort": 80,
+            "ToPort": 80,
+            "CidrIpv4": "0.0.0.0/0",
+            "SecurityGroupRuleArn": "arn:aws:ec2:us-east-2:847547470714:security-group-rule/sgr-05815cb010279742b"
+        }
+    ]
+}
+:
+^C
+
+
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ ^C
+
+
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ ^C
+
+
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ ^C
+
+
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ 
+
+
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ aws ec2 authorize-security-group-ingress --group-id sg-0cc609f246adcc791 --protocol tcp --port 22 --cidr ***.***.***.***/32 --no-cli-pager
+{
+    "Return": true,
+    "SecurityGroupRules": [
+        {
+            "SecurityGroupRuleId": "sgr-05bb67b2c287396fb",
+            "GroupId": "sg-0cc609f246adcc791",
+            "GroupOwnerId": "847547470714",
+            "IsEgress": false,
+            "IpProtocol": "tcp",
+            "FromPort": 22,
+            "ToPort": 22,
+            "CidrIpv4": "***.***.***.***/32",
+            "SecurityGroupRuleArn": "arn:aws:ec2:us-east-2:847547470714:security-group-rule/sgr-05bb67b2c287396fb"
+        }
+    ]
+}
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ aws ec2 describe-security-groups --group-ids sg-0cc609f246adcc791 --query "SecurityGroups[].IpPermissions[].[FromPort,IpRanges[0].CidrIp]" --output table
+---------------------------
+| DescribeSecurityGroups  |
++----+--------------------+
+|  80|  0.0.0.0/0         |
+|  22|  ***.***.***.***/32   |
++----+--------------------+
+Coder@rwadmin-90533010005:~/Escritorio/Camilo-Ramirez/AWS-Sessions/Actividad_4/practica-ec2$ 
